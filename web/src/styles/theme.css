@@ -1,0 +1,80 @@
+:root {
+  --color-black: #1A1A1A;
+  --color-red: #B83A2A;
+  --color-red-light: #E85D3A;
+  --color-red-dark: #8B1A1A;
+  --color-gold: #D4A017;
+  --color-gold-light: #F0D060;
+  --color-cream: #FFF8F0;
+  --color-earth: #6B3A2A;
+  --color-earth-light: #A0724A;
+  --color-white: #FFFFFF;
+  --color-brown: #4A2A1A;
+  --color-charcoal: #2D2D2D;
+  --color-gray: #888888;
+  --color-gray-light: #D0C8C0;
+  --color-gray-bg: #F5F0EB;
+
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-size-4xl: 2.5rem;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  --shadow-sm: 0 1px 3px rgba(26, 26, 26, 0.12);
+  --shadow-md: 0 4px 12px rgba(26, 26, 26, 0.15);
+  --shadow-lg: 0 8px 24px rgba(26, 26, 26, 0.2);
+  --shadow-xl: 0 16px 48px rgba(26, 26, 26, 0.25);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --transition-fast: 200ms ease;
+  --transition-normal: 300ms ease;
+  --transition-slow: 500ms ease;
+
+  --max-width: 1200px;
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 64px;
+  --tab-bar-height: 64px;
+  --desktop-header-height: 100px;
+  --mobile-header-height: 60px;
+
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+
+  /* Legacy imigongo-* aliases for backward compatibility */
+  --imigongo-black: #1A1A1A;
+  --imigongo-red: #B83A2A;
+  --imigongo-red-light: #E85D3A;
+  --imigongo-red-dark: #8B1A1A;
+  --imigongo-gold: #D4A017;
+  --imigongo-gold-light: #F0D060;
+  --imigongo-cream: #FFF8F0;
+  --imigongo-earth: #6B3A2A;
+  --imigongo-earth-light: #A0724A;
+  --imigongo-white: #FFFFFF;
+  --imigongo-brown: #4A2A1A;
+  --imigongo-charcoal: #2D2D2D;
+  --imigongo-gray: #888888;
+  --imigongo-gray-light: #D0C8C0;
+  --imigongo-gray-bg: #F5F0EB;
+}
