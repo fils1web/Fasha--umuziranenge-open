@@ -1,0 +1,324 @@
+version: '3.8'
+
+x-shared-environment: &shared-env
+  NODE_ENV: production
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_NAME: fasha_umuziranenge
+  DB_USER: postgres
+  DB_PASSWORD: ${DB_PASSWORD:-postgres}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: 5672
+  RABBITMQ_USER: guest
+  RABBITMQ_PASS: guest
+  MINIO_ENDPOINT: minio
+  MINIO_PORT: 9000
+  MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+  MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+
+networks:
+  fasha-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+  minio-data:
+    driver: local
+  rabbitmq-data:
+    driver: local
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: fasha-postgres
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: fasha_umuziranenge
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fasha_umuziranenge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: fasha-redis
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: fasha-minio
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    volumes:
+      - minio-data:/data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: fasha-rabbitmq
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  gateway:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-gateway
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      auth-service:
+        condition: service_started
+      content-service:
+        condition: service_started
+      progress-service:
+        condition: service_started
+      chat-service:
+        condition: service_started
+      reward-service:
+        condition: service_started
+      moderation-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    environment:
+      <<: *shared-env
+      GATEWAY_PORT: 3000
+      AUTH_SERVICE_PORT: 3001
+      CONTENT_SERVICE_PORT: 3002
+      PROGRESS_SERVICE_PORT: 3003
+      CHAT_SERVICE_PORT: 3004
+      REWARD_SERVICE_PORT: 3005
+      MODERATION_SERVICE_PORT: 3006
+      NOTIFICATION_SERVICE_PORT: 3007
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-in-production}
+    ports:
+      - "3000:3000"
+    command: ["node", "gateway/server.js"]
+
+  auth-service:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-auth
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *shared-env
+      AUTH_SERVICE_PORT: 3001
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-in-production}
+      BCRYPT_SALT_ROUNDS: 12
+      AT_API_KEY: ${AT_API_KEY:-simulated}
+      AT_USERNAME: ${AT_USERNAME:-sandbox}
+      IREMBO_API_URL: ${IREMBO_API_URL:-https://api.irembo.gov.rw/v1}
+    ports:
+      - "3001:3001"
+    command: ["node", "auth-service/server.js"]
+
+  content-service:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-content
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      <<: *shared-env
+      CONTENT_SERVICE_PORT: 3002
+      CDN_BASE_URL: https://cdn.fasha-umuziranenge.rw
+      MAX_OFFLINE_BUNDLE_MB: 15
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads-data:/app/uploads
+    ports:
+      - "3002:3002"
+    command: ["node", "content-service/server.js"]
+
+  progress-service:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-progress
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *shared-env
+      PROGRESS_SERVICE_PORT: 3003
+      STREAK_FREEZE_LIMIT: 3
+    ports:
+      - "3003:3003"
+    command: ["node", "progress-service/server.js"]
+
+  chat-service:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-chat
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *shared-env
+      CHAT_SERVICE_PORT: 3004
+      WS_MAX_MESSAGE_SIZE: 65536
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+    ports:
+      - "3004:3004"
+    command: ["node", "chat-service/server.js"]
+
+  reward-service:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-reward
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *shared-env
+      REWARD_SERVICE_PORT: 3005
+      DAILY_TIME_CAP_MINUTES: 120
+    ports:
+      - "3005:3005"
+    command: ["node", "reward-service/server.js"]
+
+  moderation-service:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-moderation
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *shared-env
+      MODERATION_SERVICE_PORT: 3006
+      AI_CLASSIFIER_ENDPOINT: http://ai-classifier:8000/classify
+      MODERATOR_MAX_HOURS: 4
+      MANDATORY_REPORT_EMAIL: cp-unit@police.gov.rw
+    ports:
+      - "3006:3006"
+    command: ["node", "moderation-service/server.js"]
+
+  notification-service:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: fasha-notification
+    restart: unless-stopped
+    networks:
+      - fasha-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: *shared-env
+      NOTIFICATION_SERVICE_PORT: 3007
+      AT_API_KEY: ${AT_API_KEY:-simulated}
+      AT_USERNAME: ${AT_USERNAME:-sandbox}
+      FCM_SERVER_KEY: ${FCM_SERVER_KEY:-simulated}
+    ports:
+      - "3007:3007"
+    command: ["node", "notification-service/server.js"]
+
+volumes:
+  uploads-data:
+    driver: local

@@ -1,0 +1,23 @@
+{
+  "name": "fasha-umuziranenge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fasha Umuziranenge - Rwanda Child Development Ecosystem",
+  "scripts": {
+    "install:all": "cd backend && npm install && cd ../mobile && npm install",
+    "start:backend": "cd backend && npm run start:all",
+    "start:mobile": "cd mobile && npx react-native start",
+    "docker:up": "cd docker && docker-compose up -d",
+    "docker:down": "cd docker && docker-compose down",
+    "docker:logs": "cd docker && docker-compose logs -f",
+    "docker:rebuild": "cd docker && docker-compose up -d --build",
+    "db:migrate": "cd database && psql -h localhost -U fasha -d fasha_umuziranenge -f schema.sql",
+    "db:seed": "cd database && psql -h localhost -U fasha -d fasha_umuziranenge -f seed.sql",
+    "db:reset": "cd database && psql -h localhost -U fasha -d fasha_umuziranenge -f migrations/001_initial.sql",
+    "lint": "cd backend && npm run lint && cd ../mobile && npm run lint",
+    "test": "cd backend && npm test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

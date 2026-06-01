@@ -1,0 +1,41 @@
+{
+  "name": "fasha-umuziranenge-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fasha Umuziranenge - Backend Microservices",
+  "scripts": {
+    "start:gateway": "node gateway/server.js",
+    "start:auth": "node auth-service/server.js",
+    "start:content": "node content-service/server.js",
+    "start:progress": "node progress-service/server.js",
+    "start:chat": "node chat-service/server.js",
+    "start:reward": "node reward-service/server.js",
+    "start:moderation": "node moderation-service/server.js",
+    "start:notification": "node notification-service/server.js",
+    "start:all": "concurrently \"npm run start:gateway\" \"npm run start:auth\" \"npm run start:content\" \"npm run start:progress\" \"npm run start:chat\" \"npm run start:reward\" \"npm run start:moderation\" \"npm run start:notification\""
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "pg": "^8.11.3",
+    "redis": "^4.6.12",
+    "ioredis": "^5.3.2",
+    "watermelondb": "^0.27.0",
+    "ws": "^8.16.0",
+    "uuid": "^9.0.0",
+    "axios": "^1.6.2",
+    "amqplib": "^0.10.3",
+    "puppeteer": "^21.6.1",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.1",
+    "zod": "^3.22.4",
+    "dotenv": "^16.3.1",
+    "compression": "^1.7.4",
+    "rate-limiter-flexible": "^2.4.2",
+    "concurrently": "^8.2.2"
+  }
+}
