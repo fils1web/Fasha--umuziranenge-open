@@ -4,6 +4,21 @@
 
 > *"Fasha Umuziranenge" — Supporting the Development of the Rwandan Child*
 
+## 🎨 Cultural Design: Imigongo
+
+The entire UI is designed in the **Imigongo** tradition — Rwanda's ancient geometric art form characterized by:
+
+- **Deep black** (`#1A1A1A`) backgrounds evoking the dark clay base
+- **Imigongo Red** (`#B83A2A`) — the iconic red pigment from cow dung mixed with natural dyes
+- **Gold amber** (`#D4A017`) accents symbolizing prosperity and warmth
+- **Cream** (`#FFF8F0`) surfaces representing the natural earth tones
+- **Geometric motifs** — zigzag triangles, concentric circles, diamond patterns — incorporated as SVG decorative elements throughout the app
+- **Patterned borders** — traditional Imigongo-inspired border patterns on cards, dividers, and navigation
+
+This design language grounds the digital experience in Rwandan heritage, making every interaction feel culturally familiar and proud.
+
+---
+
 ## Project Philosophy: Development-First Design
 
 Fasha Umuziranenge is built on a **Development-First Design** philosophy. Every feature, content piece, and interaction is designed with one primary question: *"How does this serve the developmental needs of the child?"*

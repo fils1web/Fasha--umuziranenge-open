@@ -11,6 +11,8 @@ import { useTimeRewards } from '../hooks/useTimeRewards';
 import { connect, disconnect, sendMessage, onMessage, onConnectionStateChange, reportMessage as reportChatMessage } from '../services/chat';
 import { formatTimeRemaining } from '../utils/formatTime';
 import { CHAT_AGE_GATES } from '../utils/constants';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
 import i18n from '../locales/i18n';
 
 export default function SafeChat({ route, navigation }) {
@@ -145,7 +147,7 @@ export default function SafeChat({ route, navigation }) {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#E85D3A" style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color={COLORS.imigongoRedLight} style={{ marginTop: 40 }} />
       ) : (
         <ScrollView
           ref={scrollRef}
@@ -189,13 +191,22 @@ export default function SafeChat({ route, navigation }) {
         </ScrollView>
       )}
 
+      <View style={styles.timeBar}>
+        <View style={[styles.timeBarFill, { width: `${chatTimeLimit > 0 ? (chatUsed / chatTimeLimit) * 100 : 0}%` }]} />
+        <View style={styles.timeBarMarkers}>
+          <View style={styles.timeMarker} />
+          <View style={styles.timeMarker} />
+          <View style={styles.timeMarker} />
+        </View>
+      </View>
+
       <View style={styles.inputBar}>
         <TextInput
           style={styles.input}
           value={inputText}
           onChangeText={setInputText}
           placeholder={i18n.t('chat.messagePlaceholder')}
-          placeholderTextColor="#999"
+          placeholderTextColor={COLORS.imigongoGray}
           multiline
           maxLength={500}
           editable={connected}
@@ -214,40 +225,44 @@ export default function SafeChat({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FDF8F5' },
-  notAvailable: { textAlign: 'center', padding: 40, fontSize: 16, color: '#888' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#E8E8E8', backgroundColor: '#FFF' },
+  container: { flex: 1, backgroundColor: COLORS.imigongoCream },
+  notAvailable: { textAlign: 'center', padding: 40, fontSize: 16, color: COLORS.imigongoGray },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.imigongoGrayLight, backgroundColor: COLORS.imigongoCharcoal },
   headerInfo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#2D2D2D' },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: COLORS.imigongoGold },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  online: { backgroundColor: '#4CAF50' },
-  offline: { backgroundColor: '#CCC' },
-  statusText: { fontSize: 12, color: '#888' },
-  timeLimit: { fontSize: 13, color: '#666', fontWeight: '500' },
-  timeLimitLow: { color: '#E74C3C' },
-  safetyNote: { backgroundColor: '#FFF8E1', padding: 8, paddingHorizontal: 16 },
-  safetyNoteText: { fontSize: 11, color: '#F57F17', textAlign: 'center' },
+  online: { backgroundColor: COLORS.success },
+  offline: { backgroundColor: COLORS.imigongoGrayLight },
+  statusText: { fontSize: 12, color: COLORS.imigongoWhite },
+  timeLimit: { fontSize: 13, color: COLORS.imigongoGold, fontWeight: '500' },
+  timeLimitLow: { color: COLORS.imigongoRedLight },
+  safetyNote: { backgroundColor: COLORS.imigongoEarth, padding: 8, paddingHorizontal: 16 },
+  safetyNoteText: { fontSize: 11, color: COLORS.imigongoGold, textAlign: 'center' },
   messagesContainer: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
   emptyChat: { alignItems: 'center', paddingVertical: 60 },
   emptyChatIcon: { fontSize: 48, marginBottom: 12 },
-  emptyChatText: { fontSize: 15, color: '#888' },
+  emptyChatText: { fontSize: 15, color: COLORS.imigongoGray },
   messageRow: { flexDirection: 'row', marginVertical: 4, alignItems: 'flex-end', gap: 8 },
   messageRowMe: { justifyContent: 'flex-end' },
   messageAvatar: { fontSize: 24, width: 28, textAlign: 'center' },
   messageBubble: { maxWidth: '75%', padding: 10, borderRadius: 14 },
-  myBubble: { backgroundColor: '#E85D3A', borderBottomRightRadius: 4 },
-  otherBubble: { backgroundColor: '#FFF', borderBottomLeftRadius: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
-  senderName: { fontSize: 11, fontWeight: '600', color: '#E85D3A', marginBottom: 2 },
-  messageText: { fontSize: 15, color: '#2D2D2D', lineHeight: 20 },
-  myMessageText: { color: '#FFF' },
-  messageTime: { fontSize: 10, color: '#AAA', marginTop: 4, alignSelf: 'flex-end' },
+  myBubble: { backgroundColor: COLORS.imigongoRed, borderBottomRightRadius: 4 },
+  otherBubble: { backgroundColor: COLORS.imigongoCream, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: COLORS.imigongoRedLight, shadowColor: COLORS.imigongoBlack, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
+  senderName: { fontSize: 11, fontWeight: '600', color: COLORS.imigongoGold, marginBottom: 2 },
+  messageText: { fontSize: 15, color: COLORS.imigongoCharcoal, lineHeight: 20 },
+  myMessageText: { color: COLORS.imigongoWhite },
+  messageTime: { fontSize: 10, color: COLORS.imigongoGray, marginTop: 4, alignSelf: 'flex-end' },
   myMessageTime: { color: 'rgba(255,255,255,0.7)' },
   typingIndicator: { padding: 8 },
-  typingText: { fontSize: 12, color: '#888', fontStyle: 'italic' },
-  inputBar: { flexDirection: 'row', padding: 12, gap: 8, borderTopWidth: 1, borderTopColor: '#E8E8E8', backgroundColor: '#FFF' },
-  input: { flex: 1, backgroundColor: '#F9F9F9', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, maxHeight: 80 },
-  sendButton: { backgroundColor: '#E85D3A', borderRadius: 20, paddingHorizontal: 20, justifyContent: 'center' },
+  typingText: { fontSize: 12, color: COLORS.imigongoGray, fontStyle: 'italic' },
+  timeBar: { height: 6, backgroundColor: COLORS.imigongoBlack, position: 'relative' },
+  timeBarFill: { height: 6, backgroundColor: COLORS.imigongoGold, borderRadius: 3 },
+  timeBarMarkers: { flexDirection: 'row', justifyContent: 'space-around', position: 'absolute', top: 0, left: 0, right: 0, height: 6 },
+  timeMarker: { width: 2, height: 6, backgroundColor: COLORS.imigongoRed },
+  inputBar: { flexDirection: 'row', padding: 12, gap: 8, borderTopWidth: 1, borderTopColor: COLORS.imigongoGrayLight, backgroundColor: COLORS.imigongoCharcoal },
+  input: { flex: 1, backgroundColor: COLORS.imigongoCream, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, maxHeight: 80 },
+  sendButton: { backgroundColor: COLORS.imigongoGold, borderRadius: 20, paddingHorizontal: 20, justifyContent: 'center' },
   sendButtonDisabled: { opacity: 0.5 },
-  sendText: { color: '#FFF', fontWeight: '600' },
+  sendText: { color: COLORS.imigongoCharcoal, fontWeight: '600' },
   footer: { height: 20 },
 });

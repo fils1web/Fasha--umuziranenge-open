@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, TouchableOpacity, Image, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, TouchableOpacity, Text, StyleSheet, ScrollView } from 'react-native';
+import Svg, { Circle, Polygon } from 'react-native-svg';
+import { COLORS } from '../utils/theme';
 
 const AVATARS = [
   { id: 'lion', emoji: '🦁', labelEn: 'Lion', labelKin: 'Intare' },
@@ -31,8 +33,21 @@ export function AvatarPicker({ selected, onSelect, language }) {
           onPress={() => onSelect(avatar.id)}
           accessibilityLabel={isKin ? avatar.labelKin : avatar.labelEn}
           accessibilityRole="button">
-          <Text style={styles.avatarEmoji}>{avatar.emoji}</Text>
-          <Text style={styles.avatarLabel}>
+          <Svg width="72" height="72" viewBox="0 0 72 72" style={styles.frameSvg}>
+            <Circle cx="36" cy="36" r="34" fill={selected === avatar.id ? COLORS.imigongoRedLight : COLORS.imigongoGrayBg} />
+            <Circle cx="36" cy="36" r="34" fill="none" stroke={selected === avatar.id ? COLORS.imigongoGold : COLORS.imigongoGrayLight} strokeWidth="2.5" />
+            {selected === avatar.id && (
+              <>
+                <Circle cx="36" cy="36" r="34" fill="none" stroke={COLORS.imigongoGold} strokeWidth="1.5" strokeDasharray="6,4" opacity="0.6" />
+                <Circle cx="36" cy="36" r="30" fill="none" stroke={COLORS.imigongoGold} strokeWidth="1" opacity="0.3" />
+                <Polygon points="36,12 40,22 50,22 42,30 45,40 36,34 27,40 30,30 22,22 32,22" fill={COLORS.imigongoGold} opacity="0.15" />
+              </>
+            )}
+          </Svg>
+          <View style={[styles.emojiOverlay, selected === avatar.id && styles.selectedEmojiOverlay]}>
+            <Text style={styles.avatarEmoji}>{avatar.emoji}</Text>
+          </View>
+          <Text style={[styles.avatarLabel, selected === avatar.id && styles.selectedLabel]}>
             {isKin ? avatar.labelKin : avatar.labelEn}
           </Text>
         </TouchableOpacity>
@@ -49,26 +64,39 @@ const styles = StyleSheet.create({
   avatarButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 72,
-    height: 88,
+    width: 76,
+    height: 100,
     marginHorizontal: 6,
-    borderRadius: 16,
-    backgroundColor: '#F5F0EB',
-    borderWidth: 2,
-    borderColor: 'transparent',
     padding: 4,
   },
-  selected: {
-    borderColor: '#E85D3A',
-    backgroundColor: '#FFF0EB',
+  frameSvg: {
+    position: 'absolute',
+    top: 0,
   },
+  emojiOverlay: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  selectedEmojiOverlay: {
+    backgroundColor: 'rgba(180, 40, 30, 0.08)',
+  },
+  selected: {},
   avatarEmoji: {
-    fontSize: 32,
+    fontSize: 30,
   },
   avatarLabel: {
     fontSize: 10,
-    color: '#4A4A4A',
-    marginTop: 4,
+    color: COLORS.imigongoEarth,
+    marginTop: 6,
     textAlign: 'center',
+    fontWeight: '500',
+  },
+  selectedLabel: {
+    color: COLORS.imigongoGold,
+    fontWeight: '700',
   },
 });

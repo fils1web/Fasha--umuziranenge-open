@@ -8,6 +8,8 @@ import { OfflineBanner } from '../components/OfflineBanner';
 import { useNetwork } from '../hooks/useNetwork';
 import { useTimeRewards } from '../hooks/useTimeRewards';
 import { getDailyEntertainment } from '../services/content';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
 import i18n from '../locales/i18n';
 
 const CATEGORIES = [
@@ -71,12 +73,16 @@ export default function SafeEntertainmentHub({ route, navigation }) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadContent} />}>
       <OfflineBanner isOffline={!isConnected} />
 
+      <ImigongoHeader style={styles.headerDecoration} />
+
       <View style={styles.header}>
         <Text style={styles.title}>{i18n.t('entertainment.safeFun')}</Text>
         <View style={styles.creditBadge}>
           <Text style={styles.creditText}>⭐ {balance}</Text>
         </View>
       </View>
+
+      <ImigongoDivider style={styles.divider} />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryStrip}>
         {CATEGORIES.map(cat => (
@@ -103,31 +109,32 @@ export default function SafeEntertainmentHub({ route, navigation }) {
           reason={i18n.t('child.noMoreTime')}
         />
       ) : loading ? (
-        <ActivityIndicator size="large" color="#E85D3A" style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color={COLORS.imigongoRedLight} style={{ marginTop: 40 }} />
       ) : (
         <View style={styles.contentGrid}>
           {filteredContent.map(item => {
             const needsCredits = item.credits > 0 && item.credits > (balance || 0);
             return (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.contentCard, needsCredits && styles.contentCardLocked]}
-                onPress={() => {
-                  if (!needsCredits) {
-                  }
-                }}
-                disabled={needsCredits}>
-                <Text style={styles.contentIcon}>{item.icon}</Text>
-                <Text style={styles.contentTitle}>{item.titleKin}</Text>
-                <Text style={styles.contentTitleEn}>{item.titleEn}</Text>
-                {item.credits > 0 && (
-                  <View style={[styles.creditReq, needsCredits && styles.creditReqMissing]}>
-                    <Text style={styles.creditReqText}>
-                      {needsCredits ? `🔒 ${item.credits}⭐` : `✅ ${item.credits}⭐`}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
+              <ImigongoCard key={item.id} style={styles.contentCardWrapper}>
+                <TouchableOpacity
+                  style={[styles.contentCard, needsCredits && styles.contentCardLocked]}
+                  onPress={() => {
+                    if (!needsCredits) {
+                    }
+                  }}
+                  disabled={needsCredits}>
+                  <Text style={styles.contentIcon}>{item.icon}</Text>
+                  <Text style={styles.contentTitle}>{item.titleKin}</Text>
+                  <Text style={styles.contentTitleEn}>{item.titleEn}</Text>
+                  {item.credits > 0 && (
+                    <View style={[styles.creditReq, needsCredits && styles.creditReqMissing]}>
+                      <Text style={styles.creditReqText}>
+                        {needsCredits ? `🔒 ${item.credits}⭐` : `✅ ${item.credits}⭐`}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </ImigongoCard>
             );
           })}
         </View>
@@ -144,38 +151,51 @@ export default function SafeEntertainmentHub({ route, navigation }) {
         </View>
       )}
 
+      <ImigongoDivider style={styles.divider} />
+
+      <View style={styles.folktalesSection}>
+        <Text style={styles.folktalesTitle}>{i18n.t('entertainment.folktales')}</Text>
+        <Text style={styles.folktalesSubtitle}>{i18n.t('entertainment.folktalesDesc')}</Text>
+      </View>
+
       <View style={styles.footer} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FDF8F5' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, paddingTop: 20, paddingBottom: 8 },
-  title: { fontSize: 24, fontWeight: '700', color: '#2D2D2D' },
-  creditBadge: { backgroundColor: '#FFF8E1', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
-  creditText: { fontSize: 14, color: '#F57F17', fontWeight: '600' },
+  container: { flex: 1, backgroundColor: COLORS.imigongoCream },
+  headerDecoration: { marginHorizontal: 0 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, paddingTop: 16, paddingBottom: 8 },
+  title: { fontSize: 24, fontWeight: '700', color: COLORS.imigongoCharcoal },
+  creditBadge: { backgroundColor: COLORS.imigongoEarth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  creditText: { fontSize: 14, color: COLORS.imigongoGold, fontWeight: '600' },
+  divider: { marginHorizontal: 24, marginVertical: 8 },
   categoryStrip: { paddingHorizontal: 24, marginVertical: 12 },
-  categoryChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, marginRight: 8, borderWidth: 1, borderColor: '#E8E8E8' },
-  categoryChipActive: { backgroundColor: '#E85D3A', borderColor: '#E85D3A' },
+  categoryChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.imigongoWhite, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, marginRight: 8, borderWidth: 1, borderColor: COLORS.imigongoRedLight },
+  categoryChipActive: { backgroundColor: COLORS.imigongoRed, borderColor: COLORS.imigongoRed },
   categoryIcon: { fontSize: 16, marginRight: 6 },
-  categoryLabel: { fontSize: 13, color: '#666', fontWeight: '500' },
-  categoryLabelActive: { color: '#FFF' },
+  categoryLabel: { fontSize: 13, color: COLORS.imigongoCharcoal, fontWeight: '500' },
+  categoryLabelActive: { color: COLORS.imigongoWhite },
   dailyLabel: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 24, marginBottom: 12 },
-  dailyLabelText: { fontSize: 14, fontWeight: '600', color: '#888', textTransform: 'uppercase', letterSpacing: 1 },
-  dailyCount: { fontSize: 13, color: '#AAA' },
+  dailyLabelText: { fontSize: 14, fontWeight: '600', color: COLORS.imigongoGold, textTransform: 'uppercase', letterSpacing: 1 },
+  dailyCount: { fontSize: 13, color: COLORS.imigongoGrayLight },
   contentGrid: { paddingHorizontal: 24, gap: 12 },
-  contentCard: { backgroundColor: '#FFF', borderRadius: 16, padding: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 },
+  contentCardWrapper: { marginBottom: 0 },
+  contentCard: { backgroundColor: COLORS.imigongoWhite, borderRadius: 16, padding: 16 },
   contentCardLocked: { opacity: 0.6 },
   contentIcon: { fontSize: 36, marginBottom: 8 },
-  contentTitle: { fontSize: 16, fontWeight: '600', color: '#2D2D2D' },
-  contentTitleEn: { fontSize: 12, color: '#888', marginTop: 2 },
-  creditReq: { marginTop: 8, backgroundColor: '#E8F5E9', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'flex-start' },
-  creditReqMissing: { backgroundColor: '#FFEBEE' },
-  creditReqText: { fontSize: 11, color: '#2E7D32', fontWeight: '500' },
+  contentTitle: { fontSize: 16, fontWeight: '600', color: COLORS.imigongoCharcoal },
+  contentTitleEn: { fontSize: 12, color: COLORS.imigongoGray, marginTop: 2 },
+  creditReq: { marginTop: 8, backgroundColor: COLORS.imigongoCream, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'flex-start', borderWidth: 1, borderColor: COLORS.imigongoGold },
+  creditReqMissing: { backgroundColor: COLORS.imigongoRedLight, borderColor: COLORS.imigongoRed },
+  creditReqText: { fontSize: 11, color: COLORS.imigongoEarth, fontWeight: '500' },
   earnPrompt: { alignItems: 'center', paddingVertical: 24, gap: 12 },
-  earnPromptText: { fontSize: 15, color: '#888' },
-  earnButton: { backgroundColor: '#4CAF50', borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
-  earnButtonText: { color: '#FFF', fontWeight: '600', fontSize: 15 },
+  earnPromptText: { fontSize: 15, color: COLORS.imigongoGray },
+  earnButton: { backgroundColor: COLORS.imigongoGold, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
+  earnButtonText: { color: COLORS.imigongoCharcoal, fontWeight: '600', fontSize: 15 },
+  folktalesSection: { paddingHorizontal: 24, paddingVertical: 16, alignItems: 'center' },
+  folktalesTitle: { fontSize: 18, fontWeight: '700', color: COLORS.imigongoEarth, marginBottom: 4 },
+  folktalesSubtitle: { fontSize: 12, color: COLORS.imigongoGray, textAlign: 'center' },
   footer: { height: 40 },
 });

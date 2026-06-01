@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
 } from 'react-native';
 import { AuthContext } from '../services/context/AuthContext';
 import { addChild, getChildren } from '../services/auth';
@@ -9,6 +9,8 @@ import { AvatarPicker } from '../components/AvatarPicker';
 import { validateNickname, validateAge } from '../utils/validators';
 import { MAX_CHILDREN } from '../utils/constants';
 import i18n from '../locales/i18n';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
 
 export default function AddChildProfile({ navigation }) {
   const { children, setChildren } = useContext(AuthContext);
@@ -50,6 +52,8 @@ export default function AddChildProfile({ navigation }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ImigongoHeader style={styles.header} />
+
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.backText}>← {i18n.t('common.back')}</Text>
         </TouchableOpacity>
@@ -57,78 +61,149 @@ export default function AddChildProfile({ navigation }) {
         <Text style={styles.title}>{i18n.t('parent.addChild')}</Text>
         <Text style={styles.count}>{children.length}/{MAX_CHILDREN}</Text>
 
+        <ImigongoDivider style={{ marginVertical: 16 }} />
+
         {error ? (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>{error}</Text>
           </View>
         ) : null}
 
-        <View style={styles.card}>
-          <Text style={styles.label}>{i18n.t('parent.childNickname')}</Text>
-          <Text style={styles.hint}>Ntago ugomba gukoresha izina nyakuri ry'umwana</Text>
-          <TextInput
-            style={styles.input}
-            placeholder={i18n.t('parent.childNicknamePlaceholder')}
-            placeholderTextColor="#999"
-            value={nickname}
-            onChangeText={setNickname}
-            maxLength={20}
-            autoCapitalize="none"
-          />
+        <ImigongoCard>
+          <View style={styles.cardInner}>
+            <Text style={styles.label}>{i18n.t('parent.childNickname')}</Text>
+            <Text style={styles.hint}>Ntago ugomba gukoresha izina nyakuri ry'umwana</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={i18n.t('parent.childNicknamePlaceholder')}
+              placeholderTextColor={COLORS.imigongoGray}
+              value={nickname}
+              onChangeText={setNickname}
+              maxLength={20}
+              autoCapitalize="none"
+            />
 
-          <Text style={[styles.label, { marginTop: 20 }]}>{i18n.t('parent.childBirthDate')}</Text>
-          <TextInput
-            style={styles.input}
-            placeholder={i18n.t('parent.childBirthDatePlaceholder')}
-            placeholderTextColor="#999"
-            value={birthDate}
-            onChangeText={setBirthDate}
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
+            <Text style={[styles.label, { marginTop: 20 }]}>{i18n.t('parent.childBirthDate')}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={i18n.t('parent.childBirthDatePlaceholder')}
+              placeholderTextColor={COLORS.imigongoGray}
+              value={birthDate}
+              onChangeText={setBirthDate}
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
+            />
 
-          <Text style={[styles.label, { marginTop: 20 }]}>{i18n.t('chat.avatarLabel')}</Text>
-          <AvatarPicker selected={avatar} onSelect={setAvatar} />
+            <Text style={[styles.label, { marginTop: 20 }]}>{i18n.t('chat.avatarLabel')}</Text>
+            <AvatarPicker selected={avatar} onSelect={setAvatar} />
 
-          <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleAdd}
-            disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.buttonText}>{i18n.t('parent.addChild')}</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={[styles.button, loading && styles.buttonDisabled]}
+              onPress={handleAdd}
+              disabled={loading}>
+              {loading ? (
+                <ActivityIndicator color={COLORS.imigongoWhite} />
+              ) : (
+                <Text style={styles.buttonText}>{i18n.t('parent.addChild')}</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ImigongoCard>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FDF8F5' },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 60, paddingBottom: 40 },
-  backButton: { marginBottom: 20 },
-  backText: { fontSize: 16, color: '#E85D3A', fontWeight: '500' },
-  title: { fontSize: 26, fontWeight: '700', color: '#2D2D2D', marginBottom: 4 },
-  count: { fontSize: 14, color: '#888', marginBottom: 20 },
-  card: {
-    backgroundColor: '#FFF', borderRadius: 24, padding: 24,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4,
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.imigongoBlack,
   },
-  label: { fontSize: 16, fontWeight: '600', color: '#2D2D2D', marginBottom: 6 },
-  hint: { fontSize: 12, color: '#999', fontStyle: 'italic', marginBottom: 8 },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingTop: 0,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 8,
+  },
+  backButton: {
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+  backText: {
+    fontSize: 16,
+    color: COLORS.imigongoGold,
+    fontWeight: '500',
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: COLORS.imigongoCream,
+    marginBottom: 4,
+    paddingHorizontal: 4,
+  },
+  count: {
+    fontSize: 14,
+    color: COLORS.imigongoGray,
+    marginBottom: 4,
+    paddingHorizontal: 4,
+  },
+  cardInner: {
+    padding: 20,
+  },
+  label: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.imigongoCharcoal,
+    marginBottom: 6,
+  },
+  hint: {
+    fontSize: 12,
+    color: COLORS.imigongoEarth,
+    fontStyle: 'italic',
+    marginBottom: 8,
+  },
   input: {
-    backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16, fontSize: 16,
-    color: '#2D2D2D', borderWidth: 1, borderColor: '#E8E8E8',
+    backgroundColor: COLORS.imigongoCharcoal,
+    borderRadius: 10,
+    padding: 14,
+    fontSize: 16,
+    color: COLORS.imigongoCream,
+    borderWidth: 1,
+    borderColor: COLORS.imigongoEarth,
   },
   button: {
-    backgroundColor: '#E85D3A', borderRadius: 12, padding: 16, alignItems: 'center',
-    justifyContent: 'center', marginTop: 24, minHeight: 52,
+    backgroundColor: COLORS.imigongoRed,
+    borderRadius: 10,
+    padding: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 24,
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: COLORS.imigongoGold,
   },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#FFF', fontSize: 17, fontWeight: '600' },
-  errorContainer: { backgroundColor: '#FFEBEE', borderRadius: 8, padding: 12, marginBottom: 12 },
-  errorText: { color: '#C62828', fontSize: 13, textAlign: 'center' },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  buttonText: {
+    color: COLORS.imigongoGold,
+    fontSize: 17,
+    fontWeight: '700',
+  },
+  errorContainer: {
+    backgroundColor: COLORS.imigongoRedDark,
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.imigongoGold,
+  },
+  errorText: {
+    color: COLORS.imigongoCream,
+    fontSize: 13,
+    textAlign: 'center',
+  },
 });

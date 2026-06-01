@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { COLORS } from '../utils/theme';
 import { FEELING_ICONS } from '../utils/constants';
 import i18n from '../locales/i18n';
 
@@ -23,7 +24,7 @@ export function FeelingSelector({ onSelect, selected, ageTier, language }) {
             accessibilityRole="button">
             <Text style={styles.emoji}>{feeling.emoji}</Text>
             {showLabels && (
-              <Text style={styles.label}>
+              <Text style={[styles.label, selected === feeling.id && styles.selectedLabel]}>
                 {isKin ? feeling.labelKin : feeling.labelEn}
               </Text>
             )}
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
   prompt: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#2D2D2D',
+    color: COLORS.imigongoEarth,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 10,
+    gap: 12,
   },
   feelingButton: {
     alignItems: 'center',
@@ -57,20 +58,26 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#F5F0EB',
+    backgroundColor: COLORS.imigongoGrayBg,
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: COLORS.imigongoRed,
   },
   selected: {
-    borderColor: '#E85D3A',
-    backgroundColor: '#FFF0EB',
+    borderColor: COLORS.imigongoRed,
+    backgroundColor: COLORS.imigongoGoldLight,
+    borderWidth: 2.5,
   },
   emoji: {
     fontSize: 28,
   },
   label: {
     fontSize: 10,
-    color: '#666',
+    color: COLORS.imigongoEarth,
     marginTop: 2,
+    fontWeight: '500',
+  },
+  selectedLabel: {
+    color: COLORS.imigongoRed,
+    fontWeight: '700',
   },
 });

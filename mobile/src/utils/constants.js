@@ -4,6 +4,30 @@ export const MAX_CHILDREN = 6;
 export const DAILY_TIME_CAP_MS = 120 * 60 * 1000;
 export const EARLY_CHILDHOOD_SESSION_MS = 5 * 60 * 1000;
 export const MIDDLE_CHILDHOOD_SESSION_MS = 20 * 60 * 1000;
+
+export const IMIGONGO_COLORS = {
+  black: '#1A1A1A',
+  red: '#B83A2A',
+  redLight: '#E85D3A',
+  white: '#FFFFFF',
+  cream: '#FFF8F0',
+  gold: '#D4A017',
+  goldLight: '#F0D060',
+  earth: '#6B3A2A',
+  earthLight: '#A0724A',
+  brown: '#4A2A1A',
+  charcoal: '#2D2D2D',
+  gray: '#888888',
+  grayLight: '#D0C8C0',
+  grayBg: '#F5F0EB',
+};
+
+export const AGE_TIER_COLORS = {
+  EARLY_CHILDHOOD: { bg: '#FFF8F0', accent: '#D4A017', text: '#6B3A2A' },
+  MIDDLE_CHILDHOOD: { bg: '#FDF0E8', accent: '#B83A2A', text: '#4A2A1A' },
+  EARLY_ADOLESCENCE: { bg: '#F5EBE5', accent: '#8B1A1A', text: '#1A1A1A' },
+  LATE_ADOLESCENCE: { bg: '#EBE0D8', accent: '#1A1A1A', text: '#1A1A1A' },
+};
 export const REWARD_RATE_LEARN_TO_SOCIAL = 6;
 export const REWARD_RATE_LESSON_TO_ENTERTAINMENT = 1;
 export const OTP_RESEND_SECONDS = 60;

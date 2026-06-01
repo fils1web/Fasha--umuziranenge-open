@@ -1,13 +1,15 @@
 import React, { useState, useContext } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
 } from 'react-native';
 import { AuthContext } from '../services/context/AuthContext';
 import { loginWithPin, requestOtp, loginWithBiometric } from '../services/auth';
 import { validateNationalId, validatePIN, validatePhone } from '../utils/validators';
 import { setLanguage, getCurrentLanguage } from '../locales/i18n';
 import i18n from '../locales/i18n';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
 
 export default function ParentLogin({ navigation }) {
   const { login } = useContext(AuthContext);
@@ -28,15 +30,9 @@ export default function ParentLogin({ navigation }) {
   async function handleLoginWithPin() {
     setError('');
     const nidValidation = validateNationalId(nid);
-    if (!nidValidation.valid) {
-      setError(nidValidation.error);
-      return;
-    }
+    if (!nidValidation.valid) { setError(nidValidation.error); return; }
     const pinValidation = validatePIN(pin);
-    if (!pinValidation.valid) {
-      setError(pinValidation.error);
-      return;
-    }
+    if (!pinValidation.valid) { setError(pinValidation.error); return; }
     setLoading(true);
     try {
       const result = await loginWithPin(nid, pin);
@@ -51,10 +47,7 @@ export default function ParentLogin({ navigation }) {
   async function handleRequestOtp() {
     setError('');
     const phoneValidation = validatePhone(phone);
-    if (!phoneValidation.valid) {
-      setError(phoneValidation.error);
-      return;
-    }
+    if (!phoneValidation.valid) { setError(phoneValidation.error); return; }
     setLoading(true);
     try {
       await requestOtp(phone);
@@ -83,10 +76,7 @@ export default function ParentLogin({ navigation }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <Text style={styles.appName}>{i18n.t('app.name')}</Text>
-          <Text style={styles.tagline}>{i18n.t('app.tagline')}</Text>
-        </View>
+        <ImigongoHeader style={styles.header} />
 
         <TouchableOpacity style={styles.langToggle} onPress={toggleLanguage}>
           <Text style={styles.langText}>
@@ -94,123 +84,127 @@ export default function ParentLogin({ navigation }) {
           </Text>
         </TouchableOpacity>
 
-        <View style={styles.card}>
-          <Text style={styles.welcome}>{i18n.t('auth.welcome')}</Text>
+        <ImigongoDivider style={{ marginBottom: 16 }} />
 
-          <View style={styles.modeTabs}>
+        <ImigongoCard>
+          <View style={styles.cardInner}>
+            <Text style={styles.welcome}>{i18n.t('auth.welcome')}</Text>
+
+            <View style={styles.modeTabs}>
+              <TouchableOpacity
+                style={[styles.modeTab, mode === 'pin' && styles.activeTab]}
+                onPress={() => setMode('pin')}>
+                <Text style={[styles.modeTabText, mode === 'pin' && styles.activeTabText]}>
+                  {i18n.t('auth.usePin')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modeTab, mode === 'otp' && styles.activeTab]}
+                onPress={() => setMode('otp')}>
+                <Text style={[styles.modeTabText, mode === 'otp' && styles.activeTabText]}>
+                  {i18n.t('auth.useOtp')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modeTab, mode === 'biometric' && styles.activeTab]}
+                onPress={() => setMode('biometric')}>
+                <Text style={[styles.modeTabText, mode === 'biometric' && styles.activeTabText]}>
+                  {i18n.t('auth.useBiometric')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {error ? (
+              <View style={styles.errorContainer}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
+
+            <TextInput
+              style={styles.input}
+              placeholder={i18n.t('auth.nationalIdPlaceholder')}
+              placeholderTextColor={COLORS.imigongoGray}
+              value={nid}
+              onChangeText={setNid}
+              keyboardType="number-pad"
+              maxLength={16}
+              accessibilityLabel={i18n.t('auth.nationalId')}
+            />
+
+            {mode === 'pin' && (
+              <>
+                <TextInput
+                  style={styles.input}
+                  placeholder={i18n.t('auth.pinPlaceholder')}
+                  placeholderTextColor={COLORS.imigongoGray}
+                  value={pin}
+                  onChangeText={setPin}
+                  keyboardType="number-pad"
+                  secureTextEntry
+                  maxLength={6}
+                  accessibilityLabel={i18n.t('auth.pin')}
+                />
+                <TouchableOpacity
+                  style={[styles.button, loading && styles.buttonDisabled]}
+                  onPress={handleLoginWithPin}
+                  disabled={loading}>
+                  {loading ? (
+                    <ActivityIndicator color={COLORS.imigongoWhite} />
+                  ) : (
+                    <Text style={styles.buttonText}>{i18n.t('auth.login')}</Text>
+                  )}
+                </TouchableOpacity>
+              </>
+            )}
+
+            {mode === 'otp' && (
+              <>
+                <TextInput
+                  style={styles.input}
+                  placeholder={i18n.t('auth.phonePlaceholder')}
+                  placeholderTextColor={COLORS.imigongoGray}
+                  value={phone}
+                  onChangeText={setPhone}
+                  keyboardType="phone-pad"
+                  maxLength={13}
+                  accessibilityLabel={i18n.t('auth.phone')}
+                />
+                <TouchableOpacity
+                  style={[styles.button, loading && styles.buttonDisabled]}
+                  onPress={handleRequestOtp}
+                  disabled={loading}>
+                  {loading ? (
+                    <ActivityIndicator color={COLORS.imigongoWhite} />
+                  ) : (
+                    <Text style={styles.buttonText}>{i18n.t('auth.useOtp')}</Text>
+                  )}
+                </TouchableOpacity>
+              </>
+            )}
+
+            {mode === 'biometric' && (
+              <TouchableOpacity
+                style={[styles.button, styles.biometricButton, loading && styles.buttonDisabled]}
+                onPress={handleBiometric}
+                disabled={loading}>
+                {loading ? (
+                  <ActivityIndicator color={COLORS.imigongoWhite} />
+                ) : (
+                  <>
+                    <Text style={styles.biometricIcon}>🔓</Text>
+                    <Text style={styles.buttonText}>{i18n.t('auth.useBiometric')}</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
+
             <TouchableOpacity
-              style={[styles.modeTab, mode === 'pin' && styles.activeTab]}
-              onPress={() => setMode('pin')}>
-              <Text style={[styles.modeTabText, mode === 'pin' && styles.activeTabText]}>
-                {i18n.t('auth.usePin')}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.modeTab, mode === 'otp' && styles.activeTab]}
-              onPress={() => setMode('otp')}>
-              <Text style={[styles.modeTabText, mode === 'otp' && styles.activeTabText]}>
-                {i18n.t('auth.useOtp')}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.modeTab, mode === 'biometric' && styles.activeTab]}
-              onPress={() => setMode('biometric')}>
-              <Text style={[styles.modeTabText, mode === 'biometric' && styles.activeTabText]}>
-                {i18n.t('auth.useBiometric')}
-              </Text>
+              style={styles.registerLink}
+              onPress={() => navigation.navigate('ParentRegister')}>
+              <Text style={styles.registerText}>{i18n.t('auth.register')}</Text>
             </TouchableOpacity>
           </View>
-
-          {error ? (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : null}
-
-          <TextInput
-            style={styles.input}
-            placeholder={i18n.t('auth.nationalIdPlaceholder')}
-            placeholderTextColor="#999"
-            value={nid}
-            onChangeText={setNid}
-            keyboardType="number-pad"
-            maxLength={16}
-            accessibilityLabel={i18n.t('auth.nationalId')}
-          />
-
-          {mode === 'pin' && (
-            <>
-              <TextInput
-                style={styles.input}
-                placeholder={i18n.t('auth.pinPlaceholder')}
-                placeholderTextColor="#999"
-                value={pin}
-                onChangeText={setPin}
-                keyboardType="number-pad"
-                secureTextEntry
-                maxLength={6}
-                accessibilityLabel={i18n.t('auth.pin')}
-              />
-              <TouchableOpacity
-                style={[styles.button, loading && styles.buttonDisabled]}
-                onPress={handleLoginWithPin}
-                disabled={loading}>
-                {loading ? (
-                  <ActivityIndicator color="#FFF" />
-                ) : (
-                  <Text style={styles.buttonText}>{i18n.t('auth.login')}</Text>
-                )}
-              </TouchableOpacity>
-            </>
-          )}
-
-          {mode === 'otp' && (
-            <>
-              <TextInput
-                style={styles.input}
-                placeholder={i18n.t('auth.phonePlaceholder')}
-                placeholderTextColor="#999"
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-                maxLength={13}
-                accessibilityLabel={i18n.t('auth.phone')}
-              />
-              <TouchableOpacity
-                style={[styles.button, loading && styles.buttonDisabled]}
-                onPress={handleRequestOtp}
-                disabled={loading}>
-                {loading ? (
-                  <ActivityIndicator color="#FFF" />
-                ) : (
-                  <Text style={styles.buttonText}>{i18n.t('auth.useOtp')}</Text>
-                )}
-              </TouchableOpacity>
-            </>
-          )}
-
-          {mode === 'biometric' && (
-            <TouchableOpacity
-              style={[styles.button, styles.biometricButton, loading && styles.buttonDisabled]}
-              onPress={handleBiometric}
-              disabled={loading}>
-              {loading ? (
-                <ActivityIndicator color="#FFF" />
-              ) : (
-                <>
-                  <Text style={styles.biometricIcon}>🔓</Text>
-                  <Text style={styles.buttonText}>{i18n.t('auth.useBiometric')}</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          )}
-
-          <TouchableOpacity
-            style={styles.registerLink}
-            onPress={() => navigation.navigate('ParentRegister')}>
-            <Text style={styles.registerText}>{i18n.t('auth.register')}</Text>
-          </TouchableOpacity>
-        </View>
+        </ImigongoCard>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -219,62 +213,44 @@ export default function ParentLogin({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FDF8F5',
+    backgroundColor: COLORS.imigongoBlack,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingTop: 60,
+    paddingHorizontal: 16,
     paddingBottom: 40,
   },
   header: {
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  appName: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#E85D3A',
-    textAlign: 'center',
-  },
-  tagline: {
-    fontSize: 14,
-    color: '#888',
-    marginTop: 4,
-    textAlign: 'center',
+    marginBottom: 8,
   },
   langToggle: {
     alignSelf: 'flex-end',
-    padding: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
   },
   langText: {
     fontSize: 14,
-    color: '#E85D3A',
+    color: COLORS.imigongoGold,
     fontWeight: '600',
   },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+  cardInner: {
+    padding: 20,
   },
   welcome: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#2D2D2D',
+    color: COLORS.imigongoCharcoal,
     textAlign: 'center',
     marginBottom: 20,
   },
   modeTabs: {
     flexDirection: 'row',
     marginBottom: 20,
-    backgroundColor: '#F5F0EB',
+    backgroundColor: COLORS.imigongoBlack,
     borderRadius: 12,
-    padding: 4,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: COLORS.imigongoRed,
   },
   modeTab: {
     flex: 1,
@@ -283,48 +259,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   activeTab: {
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    backgroundColor: COLORS.imigongoCream,
+    borderBottomWidth: 2,
+    borderBottomColor: COLORS.imigongoGold,
   },
   modeTabText: {
-    fontSize: 12,
-    color: '#888',
+    fontSize: 11,
+    color: COLORS.imigongoGray,
     fontWeight: '500',
   },
   activeTabText: {
-    color: '#E85D3A',
-    fontWeight: '600',
+    color: COLORS.imigongoRed,
+    fontWeight: '700',
   },
   input: {
-    backgroundColor: '#F9F9F9',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: COLORS.imigongoCharcoal,
+    borderRadius: 10,
+    padding: 14,
     fontSize: 16,
-    color: '#2D2D2D',
+    color: COLORS.imigongoCream,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
+    borderColor: COLORS.imigongoEarth,
   },
   button: {
-    backgroundColor: '#E85D3A',
-    borderRadius: 12,
+    backgroundColor: COLORS.imigongoRed,
+    borderRadius: 10,
     padding: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,
     minHeight: 52,
+    borderWidth: 1,
+    borderColor: COLORS.imigongoGold,
   },
   buttonDisabled: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: COLORS.imigongoGold,
     fontSize: 17,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   biometricButton: {
     flexDirection: 'row',
@@ -334,13 +309,15 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   errorContainer: {
-    backgroundColor: '#FFEBEE',
+    backgroundColor: COLORS.imigongoRedDark,
     borderRadius: 8,
     padding: 12,
     marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.imigongoGold,
   },
   errorText: {
-    color: '#C62828',
+    color: COLORS.imigongoCream,
     fontSize: 13,
     textAlign: 'center',
   },
@@ -350,8 +327,9 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   registerText: {
-    color: '#E85D3A',
+    color: COLORS.imigongoRed,
     fontSize: 15,
-    fontWeight: '500',
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
 });

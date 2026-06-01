@@ -1,12 +1,28 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
   Switch,
 } from 'react-native';
+import Svg, { Polygon, Line } from 'react-native-svg';
 import { registerParent } from '../services/auth';
 import { validateNationalId, validatePIN, validatePhone } from '../utils/validators';
 import i18n from '../locales/i18n';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
+
+function ProgressDiamond({ filled }) {
+  return (
+    <Svg width="24" height="24" viewBox="0 0 24 24">
+      <Polygon
+        points="12,2 22,12 12,22 2,12"
+        fill={filled ? COLORS.imigongoGold : 'transparent'}
+        stroke={filled ? COLORS.imigongoGold : COLORS.imigongoGray}
+        strokeWidth="2"
+      />
+    </Svg>
+  );
+}
 
 export default function ParentRegister({ navigation }) {
   const [nid, setNid] = useState('');
@@ -50,12 +66,21 @@ export default function ParentRegister({ navigation }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ImigongoHeader style={styles.header} />
+
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.backText}>← {i18n.t('common.back')}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.title}>{i18n.t('auth.register')}</Text>
-        <Text style={styles.step}>{step}/3</Text>
+        <View style={styles.progressRow}>
+          <ProgressDiamond filled={step >= 1} />
+          <View style={[styles.progressLine, step >= 2 && styles.progressLineFilled]} />
+          <ProgressDiamond filled={step >= 2} />
+          <View style={[styles.progressLine, step >= 3 && styles.progressLineFilled]} />
+          <ProgressDiamond filled={step >= 3} />
+        </View>
+
+        <ImigongoDivider style={{ marginVertical: 16 }} />
 
         {error ? (
           <View style={styles.errorContainer}>
@@ -64,102 +89,108 @@ export default function ParentRegister({ navigation }) {
         ) : null}
 
         {step === 1 && (
-          <View style={styles.stepContainer}>
-            <Text style={styles.stepTitle}>{i18n.t('auth.nationalId')}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder={i18n.t('auth.nationalIdPlaceholder')}
-              placeholderTextColor="#999"
-              value={nid}
-              onChangeText={setNid}
-              keyboardType="number-pad"
-              maxLength={16}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder={i18n.t('auth.phonePlaceholder')}
-              placeholderTextColor="#999"
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              maxLength={13}
-            />
-            <TouchableOpacity
-              style={[styles.button, !nid || !phone && styles.buttonDisabled]}
-              onPress={() => setStep(2)}
-              disabled={!nid || !phone}>
-              <Text style={styles.buttonText}>{i18n.t('common.next')}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {step === 2 && (
-          <View style={styles.stepContainer}>
-            <Text style={styles.stepTitle}>{i18n.t('auth.createPin')}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder={i18n.t('auth.pinPlaceholder')}
-              placeholderTextColor="#999"
-              value={pin}
-              onChangeText={setPin}
-              keyboardType="number-pad"
-              secureTextEntry
-              maxLength={6}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder={i18n.t('auth.confirmPin')}
-              placeholderTextColor="#999"
-              value={confirmPin}
-              onChangeText={setConfirmPin}
-              keyboardType="number-pad"
-              secureTextEntry
-              maxLength={6}
-            />
-            <View style={styles.navButtons}>
-              <TouchableOpacity style={styles.secondaryButton} onPress={() => setStep(1)}>
-                <Text style={styles.secondaryButtonText}>{i18n.t('common.back')}</Text>
-              </TouchableOpacity>
+          <ImigongoCard>
+            <View style={styles.cardInner}>
+              <Text style={styles.stepTitle}>{i18n.t('auth.nationalId')}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder={i18n.t('auth.nationalIdPlaceholder')}
+                placeholderTextColor={COLORS.imigongoGray}
+                value={nid}
+                onChangeText={setNid}
+                keyboardType="number-pad"
+                maxLength={16}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder={i18n.t('auth.phonePlaceholder')}
+                placeholderTextColor={COLORS.imigongoGray}
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                maxLength={13}
+              />
               <TouchableOpacity
-                style={[styles.button, !pin || !confirmPin && styles.buttonDisabled]}
-                onPress={() => setStep(3)}
-                disabled={!pin || !confirmPin}>
+                style={[styles.button, (!nid || !phone) && styles.buttonDisabled]}
+                onPress={() => setStep(2)}
+                disabled={!nid || !phone}>
                 <Text style={styles.buttonText}>{i18n.t('common.next')}</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ImigongoCard>
+        )}
+
+        {step === 2 && (
+          <ImigongoCard>
+            <View style={styles.cardInner}>
+              <Text style={styles.stepTitle}>{i18n.t('auth.createPin')}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder={i18n.t('auth.pinPlaceholder')}
+                placeholderTextColor={COLORS.imigongoGray}
+                value={pin}
+                onChangeText={setPin}
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={6}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder={i18n.t('auth.confirmPin')}
+                placeholderTextColor={COLORS.imigongoGray}
+                value={confirmPin}
+                onChangeText={setConfirmPin}
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={6}
+              />
+              <View style={styles.navButtons}>
+                <TouchableOpacity style={styles.secondaryButton} onPress={() => setStep(1)}>
+                  <Text style={styles.secondaryButtonText}>{i18n.t('common.back')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.button, (!pin || !confirmPin) && styles.buttonDisabled]}
+                  onPress={() => setStep(3)}
+                  disabled={!pin || !confirmPin}>
+                  <Text style={styles.buttonText}>{i18n.t('common.next')}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ImigongoCard>
         )}
 
         {step === 3 && (
-          <View style={styles.stepContainer}>
-            <Text style={styles.stepTitle}>{i18n.t('auth.terms')}</Text>
-            <View style={styles.termsBox}>
-              <Text style={styles.termsText}>
-                {i18n.t('auth.terms')} {'\n\n'}
-                Fasha Umuziranenge igenga amakuru yawe ku buryo bwije.
-                Ntabwo dusangiza amakuru yawe n'abandi.
-              </Text>
+          <ImigongoCard>
+            <View style={styles.cardInner}>
+              <Text style={styles.stepTitle}>{i18n.t('auth.terms')}</Text>
+              <View style={styles.termsBox}>
+                <Text style={styles.termsText}>
+                  {i18n.t('auth.terms')} {'\n\n'}
+                  Fasha Umuziranenge igenga amakuru yawe ku buryo bwije.
+                  Ntabwo dusangiza amakuru yawe n'abandi.
+                </Text>
+              </View>
+              <View style={styles.switchRow}>
+                <Switch
+                  value={acceptTerms}
+                  onValueChange={setAcceptTerms}
+                  trackColor={{ false: COLORS.imigongoGrayLight, true: COLORS.imigongoRed }}
+                  thumbColor={acceptTerms ? COLORS.imigongoCream : COLORS.imigongoGray}
+                />
+                <Text style={styles.switchLabel}>{i18n.t('auth.terms')}</Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.button, (!acceptTerms || loading) && styles.buttonDisabled]}
+                onPress={handleRegister}
+                disabled={!acceptTerms || loading}>
+                {loading ? (
+                  <ActivityIndicator color={COLORS.imigongoWhite} />
+                ) : (
+                  <Text style={styles.buttonText}>{i18n.t('auth.register')}</Text>
+                )}
+              </TouchableOpacity>
             </View>
-            <View style={styles.switchRow}>
-              <Switch
-                value={acceptTerms}
-                onValueChange={setAcceptTerms}
-                trackColor={{ false: '#E8E8E8', true: '#E85D3A' }}
-                thumbColor={acceptTerms ? '#FFF' : '#CCC'}
-              />
-              <Text style={styles.switchLabel}>{i18n.t('auth.terms')}</Text>
-            </View>
-            <TouchableOpacity
-              style={[styles.button, (!acceptTerms || loading) && styles.buttonDisabled]}
-              onPress={handleRegister}
-              disabled={!acceptTerms || loading}>
-              {loading ? (
-                <ActivityIndicator color="#FFF" />
-              ) : (
-                <Text style={styles.buttonText}>{i18n.t('auth.register')}</Text>
-              )}
-            </TouchableOpacity>
-          </View>
+          </ImigongoCard>
         )}
       </ScrollView>
     </KeyboardAvoidingView>
@@ -167,36 +198,137 @@ export default function ParentRegister({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FDF8F5' },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 60, paddingBottom: 40 },
-  backButton: { marginBottom: 20 },
-  backText: { fontSize: 16, color: '#E85D3A', fontWeight: '500' },
-  title: { fontSize: 26, fontWeight: '700', color: '#2D2D2D', marginBottom: 4 },
-  step: { fontSize: 14, color: '#888', marginBottom: 24 },
-  stepContainer: {},
-  stepTitle: { fontSize: 18, fontWeight: '600', color: '#2D2D2D', marginBottom: 16 },
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.imigongoBlack,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 8,
+  },
+  backButton: {
+    marginBottom: 16,
+    paddingHorizontal: 4,
+  },
+  backText: {
+    fontSize: 16,
+    color: COLORS.imigongoGold,
+    fontWeight: '500',
+  },
+  progressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    marginBottom: 4,
+  },
+  progressLine: {
+    flex: 1,
+    height: 2,
+    backgroundColor: COLORS.imigongoGray,
+    marginHorizontal: 4,
+  },
+  progressLineFilled: {
+    backgroundColor: COLORS.imigongoGold,
+  },
+  cardInner: {
+    padding: 20,
+  },
+  stepTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.imigongoCharcoal,
+    marginBottom: 16,
+  },
   input: {
-    backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16, fontSize: 16,
-    color: '#2D2D2D', marginBottom: 12, borderWidth: 1, borderColor: '#E8E8E8',
+    backgroundColor: COLORS.imigongoCharcoal,
+    borderRadius: 10,
+    padding: 14,
+    fontSize: 16,
+    color: COLORS.imigongoCream,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: COLORS.imigongoEarth,
   },
   button: {
-    backgroundColor: '#E85D3A', borderRadius: 12, padding: 16, alignItems: 'center',
-    justifyContent: 'center', marginTop: 8, minHeight: 52,
+    backgroundColor: COLORS.imigongoRed,
+    borderRadius: 10,
+    padding: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: COLORS.imigongoGold,
   },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#FFF', fontSize: 17, fontWeight: '600' },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  buttonText: {
+    color: COLORS.imigongoGold,
+    fontSize: 17,
+    fontWeight: '700',
+  },
   secondaryButton: {
-    backgroundColor: '#F5F0EB', borderRadius: 12, padding: 16, alignItems: 'center',
-    justifyContent: 'center', minHeight: 52, flex: 1, marginRight: 8,
+    backgroundColor: COLORS.imigongoEarth,
+    borderRadius: 10,
+    padding: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 52,
+    flex: 1,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: COLORS.imigongoEarthLight,
   },
-  secondaryButtonText: { color: '#666', fontSize: 16, fontWeight: '500' },
-  navButtons: { flexDirection: 'row', marginTop: 8 },
+  secondaryButtonText: {
+    color: COLORS.imigongoCream,
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  navButtons: {
+    flexDirection: 'row',
+    marginTop: 8,
+  },
   termsBox: {
-    backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16, marginBottom: 16,
+    backgroundColor: COLORS.imigongoGrayBg,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.imigongoRed,
   },
-  termsText: { fontSize: 13, color: '#666', lineHeight: 20 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 16, gap: 12 },
-  switchLabel: { fontSize: 14, color: '#2D2D2D', flex: 1 },
-  errorContainer: { backgroundColor: '#FFEBEE', borderRadius: 8, padding: 12, marginBottom: 12 },
-  errorText: { color: '#C62828', fontSize: 13, textAlign: 'center' },
+  termsText: {
+    fontSize: 13,
+    color: COLORS.imigongoCharcoal,
+    lineHeight: 20,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+    gap: 12,
+  },
+  switchLabel: {
+    fontSize: 14,
+    color: COLORS.imigongoCharcoal,
+    flex: 1,
+  },
+  errorContainer: {
+    backgroundColor: COLORS.imigongoRedDark,
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.imigongoGold,
+  },
+  errorText: {
+    color: COLORS.imigongoCream,
+    fontSize: 13,
+    textAlign: 'center',
+  },
 });

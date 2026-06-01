@@ -12,6 +12,8 @@ import { OfflineBanner } from '../components/OfflineBanner';
 import { useNetwork } from '../hooks/useNetwork';
 import { DAILY_TIME_CAP_MS } from '../utils/constants';
 import i18n from '../locales/i18n';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
 
 export default function ParentDashboard({ navigation }) {
   const { children, setChildren, setActiveChild: setActive, activeChild, logout } = useContext(AuthContext);
@@ -62,7 +64,7 @@ export default function ParentDashboard({ navigation }) {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#E85D3A" />
+        <ActivityIndicator size="large" color={COLORS.imigongoGold} />
       </View>
     );
   }
@@ -70,30 +72,34 @@ export default function ParentDashboard({ navigation }) {
   return (
     <ScrollView
       style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.imigongoGold} />}>
       <OfflineBanner isOffline={!isConnected} />
 
-      <View style={styles.header}>
+      <ImigongoHeader style={styles.header} />
+
+      <View style={styles.headerRow}>
         <Text style={styles.title}>{i18n.t('parent.dashboard')}</Text>
         <TouchableOpacity onPress={logout}>
           <Text style={styles.logoutText}>{i18n.t('auth.logout')}</Text>
         </TouchableOpacity>
       </View>
 
+      <ImigongoDivider style={{ marginBottom: 16 }} />
+
       {children.length === 0 ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyIcon}>👶</Text>
           <Text style={styles.emptyText}>{i18n.t('parent.noChildren')}</Text>
         </View>
       ) : (
         <View style={styles.childrenSection}>
           <Text style={styles.sectionTitle}>{i18n.t('parent.children')} ({children.length}/6)</Text>
           {children.map(child => (
-            <ChildProfileCard
-              key={child.id}
-              child={child}
-              onPress={() => handleChildPress(child)}
-            />
+            <ImigongoCard key={child.id} style={styles.childCard}>
+              <ChildProfileCard
+                child={child}
+                onPress={() => handleChildPress(child)}
+              />
+            </ImigongoCard>
           ))}
         </View>
       )}
@@ -110,29 +116,33 @@ export default function ParentDashboard({ navigation }) {
 
       {activeChild && dailySummaries[activeChild.id] && (
         <View style={styles.summarySection}>
+          <ImigongoDivider style={{ marginBottom: 12 }} />
           <Text style={styles.sectionTitle}>{i18n.t('parent.dailySummary')}</Text>
-          <View style={styles.summaryCard}>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>{i18n.t('parent.learningActivity')}</Text>
-              <Text style={styles.summaryValue}>
-                {Math.round((dailySummaries[activeChild.id]?.learningTime || 0) / 60000)} min
-              </Text>
+          <ImigongoCard>
+            <View style={styles.summaryCardInner}>
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>{i18n.t('parent.learningActivity')}</Text>
+                <Text style={styles.summaryValue}>
+                  {Math.round((dailySummaries[activeChild.id]?.learningTime || 0) / 60000)} min
+                </Text>
+              </View>
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>{i18n.t('parent.emotionalCheckin')}</Text>
+                <Text style={styles.summaryValue}>
+                  {dailySummaries[activeChild.id]?.checkins || 0}x
+                </Text>
+              </View>
+              <DailyCapProgress
+                used={dailySummaries[activeChild.id]?.totalTime || 0}
+                total={DAILY_TIME_CAP_MS}
+              />
             </View>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>{i18n.t('parent.emotionalCheckin')}</Text>
-              <Text style={styles.summaryValue}>
-                {dailySummaries[activeChild.id]?.checkins || 0}x
-              </Text>
-            </View>
-            <DailyCapProgress
-              used={dailySummaries[activeChild.id]?.totalTime || 0}
-              total={DAILY_TIME_CAP_MS}
-            />
-          </View>
+          </ImigongoCard>
         </View>
       )}
 
       <View style={styles.quickActions}>
+        <ImigongoDivider style={{ marginBottom: 12 }} />
         <Text style={styles.sectionTitle}>{i18n.t('parent.quickActions')}</Text>
         <View style={styles.actionsRow}>
           <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('AddChildProfile')}>
@@ -152,46 +162,136 @@ export default function ParentDashboard({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FDF8F5' },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FDF8F5' },
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.imigongoBlack,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: COLORS.imigongoBlack,
+  },
   header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 24, paddingTop: 20, paddingBottom: 8,
+    marginBottom: 8,
   },
-  title: { fontSize: 26, fontWeight: '700', color: '#2D2D2D' },
-  logoutText: { fontSize: 14, color: '#E85D3A', fontWeight: '500' },
-  childrenSection: { paddingHorizontal: 24, marginTop: 16 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', color: '#2D2D2D', marginBottom: 12 },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: COLORS.imigongoCream,
+  },
+  logoutText: {
+    fontSize: 14,
+    color: COLORS.imigongoGold,
+    fontWeight: '600',
+  },
+  childrenSection: {
+    paddingHorizontal: 16,
+    marginTop: 8,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.imigongoGold,
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+  childCard: {
+    marginBottom: 12,
+  },
   addButton: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#FFF', marginHorizontal: 24, marginTop: 16,
-    borderRadius: 12, padding: 16, borderWidth: 2, borderColor: '#E85D3A', borderStyle: 'dashed',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.imigongoCharcoal,
+    marginHorizontal: 16,
+    marginTop: 16,
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 2,
+    borderColor: COLORS.imigongoGold,
+    borderStyle: 'dashed',
   },
-  addButtonDisabled: { borderColor: '#CCC', opacity: 0.6 },
-  addButtonIcon: { fontSize: 24, color: '#E85D3A', marginRight: 8, fontWeight: '700' },
-  addButtonText: { fontSize: 16, color: '#E85D3A', fontWeight: '600' },
-  summarySection: { paddingHorizontal: 24, marginTop: 24 },
-  summaryCard: {
-    backgroundColor: '#FFF', borderRadius: 16, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2,
+  addButtonDisabled: {
+    borderColor: COLORS.imigongoGray,
+    opacity: 0.5,
+  },
+  addButtonIcon: {
+    fontSize: 24,
+    color: COLORS.imigongoGold,
+    marginRight: 8,
+    fontWeight: '700',
+  },
+  addButtonText: {
+    fontSize: 16,
+    color: COLORS.imigongoGold,
+    fontWeight: '600',
+  },
+  summarySection: {
+    paddingHorizontal: 16,
+    marginTop: 16,
+  },
+  summaryCardInner: {
+    padding: 16,
   },
   summaryRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F5F0EB',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.imigongoGrayLight,
   },
-  summaryLabel: { fontSize: 14, color: '#666' },
-  summaryValue: { fontSize: 14, fontWeight: '600', color: '#2D2D2D' },
-  quickActions: { paddingHorizontal: 24, marginTop: 24 },
-  actionsRow: { flexDirection: 'row', gap: 12 },
+  summaryLabel: {
+    fontSize: 14,
+    color: COLORS.imigongoCharcoal,
+  },
+  summaryValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.imigongoRed,
+  },
+  quickActions: {
+    paddingHorizontal: 16,
+    marginTop: 24,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
   actionButton: {
-    flex: 1, backgroundColor: '#FFF', borderRadius: 12, padding: 16,
-    alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05, shadowRadius: 3, elevation: 1,
+    flex: 1,
+    backgroundColor: COLORS.imigongoCharcoal,
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.imigongoEarth,
   },
-  actionIcon: { fontSize: 24, marginBottom: 4 },
-  actionText: { fontSize: 13, color: '#666' },
-  emptyState: { alignItems: 'center', paddingVertical: 40 },
-  emptyIcon: { fontSize: 48, marginBottom: 12 },
-  emptyText: { fontSize: 16, color: '#888' },
-  footer: { height: 40 },
+  actionIcon: {
+    fontSize: 24,
+    marginBottom: 4,
+  },
+  actionText: {
+    fontSize: 13,
+    color: COLORS.imigongoCream,
+  },
+  emptyState: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: COLORS.imigongoGray,
+  },
+  footer: {
+    height: 40,
+  },
 });

@@ -6,6 +6,7 @@ import { AuthProvider } from './src/services/context/AuthContext';
 import { SyncProvider } from './src/services/context/SyncContext';
 import { RewardProvider } from './src/services/context/RewardContext';
 import AppNavigator from './src/navigation/AppNavigator';
+import { COLORS } from './src/utils/theme';
 
 LogBox.ignoreLogs([
   'Non-serializable values were found in the navigation state',
@@ -20,8 +21,8 @@ export default function App() {
           <SyncProvider>
             <RewardProvider>
               <StatusBar
-                barStyle="dark-content"
-                backgroundColor="#FDF8F5"
+                barStyle="light-content"
+                backgroundColor={COLORS.imigongoBlack}
                 translucent={false}
               />
               <AppNavigator />

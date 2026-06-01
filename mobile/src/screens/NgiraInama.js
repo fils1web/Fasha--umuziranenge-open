@@ -9,6 +9,8 @@ import { OfflineBanner } from '../components/OfflineBanner';
 import { useNetwork } from '../hooks/useNetwork';
 import { useAgeTier } from '../hooks/useAgeTier';
 import { postCheckin, getCheckinHistory } from '../services/progress';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
 import i18n from '../locales/i18n';
 
 const COPING_STRATEGIES = [
@@ -122,6 +124,7 @@ export default function NgiraInama({ route, navigation }) {
 
       {step === 'welcome' && (
         <ScrollView contentContainerStyle={styles.scrollContent}>
+          <ImigongoHeader style={styles.headerDecoration} />
           <Text style={styles.title}>{i18n.t('emotional.howAreYou')}</Text>
           <View style={getWelcomeStyle()}>
             <Text style={styles.welcomeText}>{getWelcomeText()}</Text>
@@ -134,6 +137,8 @@ export default function NgiraInama({ route, navigation }) {
           />
 
           <AITransparencyNotice visible />
+
+          <ImigongoDivider style={styles.divider} />
 
           <TouchableOpacity style={styles.historyButton} onPress={() => setStep('history')}>
             <Text style={styles.historyButtonText}>{i18n.t('emotional.sessionHistory')}</Text>
@@ -169,7 +174,7 @@ export default function NgiraInama({ route, navigation }) {
               value={note}
               onChangeText={setNote}
               placeholder={i18n.t('chat.messagePlaceholder')}
-              placeholderTextColor="#999"
+              placeholderTextColor={COLORS.imigongoGray}
               multiline
               maxLength={500}
             />
@@ -190,10 +195,12 @@ export default function NgiraInama({ route, navigation }) {
           {showCoping && (
             <ScrollView horizontal style={styles.copingStrip}>
               {COPING_STRATEGIES.map(strategy => (
-                <TouchableOpacity key={strategy.id} style={styles.copingChip}>
-                  <Text style={styles.copingIcon}>{strategy.icon}</Text>
-                  <Text style={styles.copingLabel}>{strategy.label}</Text>
-                </TouchableOpacity>
+                <ImigongoCard key={strategy.id} style={styles.copingCardWrapper}>
+                  <TouchableOpacity style={styles.copingChip}>
+                    <Text style={styles.copingIcon}>{strategy.icon}</Text>
+                    <Text style={styles.copingLabel}>{strategy.label}</Text>
+                  </TouchableOpacity>
+                </ImigongoCard>
               ))}
             </ScrollView>
           )}
@@ -223,43 +230,46 @@ export default function NgiraInama({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FDF8F5' },
+  container: { flex: 1, backgroundColor: COLORS.imigongoCream },
+  headerDecoration: { marginHorizontal: 0 },
   scrollContent: { padding: 24, flexGrow: 1 },
-  title: { fontSize: 24, fontWeight: '700', color: '#2D2D2D', textAlign: 'center', marginTop: 20, marginBottom: 16 },
-  welcomePlayful: { backgroundColor: '#FFF8E1', borderRadius: 20, padding: 20, marginBottom: 16 },
-  welcomeWarm: { backgroundColor: '#E8F5E9', borderRadius: 20, padding: 20, marginBottom: 16 },
-  welcomeDirect: { backgroundColor: '#E3F2FD', borderRadius: 20, padding: 20, marginBottom: 16 },
-  welcomeText: { fontSize: 16, color: '#2D2D2D', lineHeight: 24, textAlign: 'center' },
+  title: { fontSize: 24, fontWeight: '700', color: COLORS.imigongoCharcoal, textAlign: 'center', marginTop: 20, marginBottom: 16 },
+  welcomePlayful: { backgroundColor: COLORS.imigongoGoldLight, borderRadius: 20, padding: 20, marginBottom: 16 },
+  welcomeWarm: { backgroundColor: COLORS.imigongoCream, borderRadius: 20, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: COLORS.imigongoRedLight },
+  welcomeDirect: { backgroundColor: COLORS.imigongoCream, borderRadius: 20, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: COLORS.imigongoGold },
+  welcomeText: { fontSize: 16, color: COLORS.imigongoCharcoal, lineHeight: 24, textAlign: 'center' },
+  divider: { marginVertical: 8 },
   conversationContainer: { flex: 1 },
   backToFeelings: { padding: 16 },
-  backToFeelingsText: { fontSize: 15, color: '#E85D3A', fontWeight: '500' },
+  backToFeelingsText: { fontSize: 15, color: COLORS.imigongoRedLight, fontWeight: '500' },
   messagesContainer: { flex: 1, paddingHorizontal: 16 },
   messageBubble: { maxWidth: '85%', padding: 12, borderRadius: 16, marginVertical: 4 },
-  userMessage: { backgroundColor: '#E85D3A', alignSelf: 'flex-end', borderBottomRightRadius: 4 },
-  aiMessage: { backgroundColor: '#FFF', alignSelf: 'flex-start', borderBottomLeftRadius: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
+  userMessage: { backgroundColor: COLORS.imigongoRed, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
+  aiMessage: { backgroundColor: COLORS.imigongoCream, alignSelf: 'flex-start', borderBottomLeftRadius: 4, borderWidth: 1, borderColor: COLORS.imigongoRedLight, shadowColor: COLORS.imigongoBlack, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
   messageText: { fontSize: 15, lineHeight: 22 },
-  userMessageText: { color: '#FFF' },
-  aiMessageText: { color: '#2D2D2D' },
-  transparentNote: { fontSize: 10, color: '#999', fontStyle: 'italic', marginTop: 4 },
-  inputBar: { flexDirection: 'row', padding: 12, gap: 8, borderTopWidth: 1, borderTopColor: '#E8E8E8', backgroundColor: '#FFF' },
-  chatInput: { flex: 1, backgroundColor: '#F9F9F9', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, maxHeight: 100 },
-  sendButton: { backgroundColor: '#E85D3A', borderRadius: 20, paddingHorizontal: 20, justifyContent: 'center' },
-  sendText: { color: '#FFF', fontWeight: '600' },
+  userMessageText: { color: COLORS.imigongoWhite },
+  aiMessageText: { color: COLORS.imigongoCharcoal },
+  transparentNote: { fontSize: 10, color: COLORS.imigongoGray, fontStyle: 'italic', marginTop: 4 },
+  inputBar: { flexDirection: 'row', padding: 12, gap: 8, borderTopWidth: 1, borderTopColor: COLORS.imigongoGrayLight, backgroundColor: COLORS.imigongoCharcoal },
+  chatInput: { flex: 1, backgroundColor: COLORS.imigongoCream, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, maxHeight: 100 },
+  sendButton: { backgroundColor: COLORS.imigongoGold, borderRadius: 20, paddingHorizontal: 20, justifyContent: 'center' },
+  sendText: { color: COLORS.imigongoCharcoal, fontWeight: '600' },
   conversationActions: { flexDirection: 'row', padding: 12, gap: 8 },
-  copingButton: { flex: 1, backgroundColor: '#E8F5E9', borderRadius: 12, padding: 12, alignItems: 'center' },
-  copingButtonText: { color: '#2E7D32', fontSize: 13, fontWeight: '600', textAlign: 'center' },
-  escalateButton: { backgroundColor: '#FFF3E0', borderRadius: 12, padding: 12, alignItems: 'center' },
-  escalateText: { color: '#E65100', fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  copingButton: { flex: 1, backgroundColor: COLORS.imigongoEarth, borderRadius: 12, padding: 12, alignItems: 'center' },
+  copingButtonText: { color: COLORS.imigongoWhite, fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  escalateButton: { backgroundColor: COLORS.imigongoRed, borderRadius: 12, padding: 12, alignItems: 'center' },
+  escalateText: { color: COLORS.imigongoWhite, fontSize: 13, fontWeight: '600', textAlign: 'center' },
   copingStrip: { paddingHorizontal: 12, paddingBottom: 12 },
-  copingChip: { alignItems: 'center', marginRight: 12, padding: 8, backgroundColor: '#FFF', borderRadius: 12, minWidth: 80 },
+  copingCardWrapper: { marginRight: 8, minWidth: 80 },
+  copingChip: { alignItems: 'center', padding: 8, backgroundColor: COLORS.imigongoWhite, borderRadius: 12 },
   copingIcon: { fontSize: 24 },
-  copingLabel: { fontSize: 10, color: '#666', textAlign: 'center', marginTop: 4 },
-  backText: { fontSize: 15, color: '#E85D3A', fontWeight: '500', marginBottom: 16 },
-  emptyText: { fontSize: 15, color: '#888', textAlign: 'center', marginTop: 40 },
-  historyItem: { backgroundColor: '#FFF', borderRadius: 12, padding: 12, marginBottom: 8 },
-  historyFeeling: { fontSize: 18, fontWeight: '600', color: '#2D2D2D' },
-  historyDate: { fontSize: 12, color: '#888', marginTop: 4 },
-  historyNote: { fontSize: 13, color: '#666', marginTop: 4 },
+  copingLabel: { fontSize: 10, color: COLORS.imigongoCharcoal, textAlign: 'center', marginTop: 4 },
+  backText: { fontSize: 15, color: COLORS.imigongoRedLight, fontWeight: '500', marginBottom: 16 },
+  emptyText: { fontSize: 15, color: COLORS.imigongoGray, textAlign: 'center', marginTop: 40 },
+  historyItem: { backgroundColor: COLORS.imigongoWhite, borderRadius: 12, padding: 12, marginBottom: 8, borderLeftWidth: 3, borderLeftColor: COLORS.imigongoGold },
+  historyFeeling: { fontSize: 18, fontWeight: '600', color: COLORS.imigongoCharcoal },
+  historyDate: { fontSize: 12, color: COLORS.imigongoGray, marginTop: 4 },
+  historyNote: { fontSize: 13, color: COLORS.imigongoEarth, marginTop: 4 },
   historyButton: { alignItems: 'center', padding: 16, marginTop: 8 },
-  historyButtonText: { fontSize: 14, color: '#E85D3A', fontWeight: '500' },
+  historyButtonText: { fontSize: 14, color: COLORS.imigongoRedLight, fontWeight: '500' },
 });

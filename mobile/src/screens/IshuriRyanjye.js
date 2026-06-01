@@ -8,6 +8,8 @@ import { OfflineBanner } from '../components/OfflineBanner';
 import { useNetwork } from '../hooks/useNetwork';
 import { getSubjects, getLessons } from '../services/content';
 import { GRADES, SUBJECTS } from '../utils/constants';
+import { COLORS } from '../utils/theme';
+import { ImigongoHeader, ImigongoDivider, ImigongoCard } from '../components/ImigongoPatterns';
 import i18n from '../locales/i18n';
 
 export default function IshuriRyanjye({ route, navigation }) {
@@ -52,10 +54,14 @@ export default function IshuriRyanjye({ route, navigation }) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadLessons} />}>
       <OfflineBanner isOffline={!isConnected} />
 
+      <ImigongoHeader style={styles.headerDecoration} />
+
       <View style={styles.header}>
         <Text style={styles.title}>{i18n.t('education.mySchool')}</Text>
         <Text style={styles.infoText}>{i18n.t('education.dualReview')}</Text>
       </View>
+
+      <ImigongoDivider style={styles.divider} />
 
       <View style={styles.gradeSelector}>
         <Text style={styles.sectionLabel}>{i18n.t('education.selectGrade')}</Text>
@@ -77,15 +83,16 @@ export default function IshuriRyanjye({ route, navigation }) {
         <View style={styles.subjectsGrid}>
           <Text style={styles.sectionLabel}>{i18n.t('education.subjects')}</Text>
           {SUBJECTS.map(subject => (
-            <TouchableOpacity
-              key={subject.id}
-              style={styles.subjectCard}
-              onPress={() => handleSubjectPress(subject)}>
-              <Text style={styles.subjectIcon}>
-                {subject.id === 'kin' ? '📖' : subject.id === 'en' ? '🌍' : subject.id === 'math' ? '🔢' : subject.id === 'science' ? '🔬' : subject.id === 'social' ? '🏛️' : '💻'}
-              </Text>
-              <Text style={styles.subjectName}>{subject.label}</Text>
-            </TouchableOpacity>
+            <ImigongoCard key={subject.id} style={styles.subjectCardWrapper}>
+              <TouchableOpacity
+                style={styles.subjectCard}
+                onPress={() => handleSubjectPress(subject)}>
+                <Text style={styles.subjectIcon}>
+                  {subject.id === 'kin' ? '📖' : subject.id === 'en' ? '🌍' : subject.id === 'math' ? '🔢' : subject.id === 'science' ? '🔬' : subject.id === 'social' ? '🏛️' : '💻'}
+                </Text>
+                <Text style={styles.subjectName}>{subject.label}</Text>
+              </TouchableOpacity>
+            </ImigongoCard>
           ))}
         </View>
       ) : (
@@ -98,7 +105,7 @@ export default function IshuriRyanjye({ route, navigation }) {
           </View>
 
           {loading ? (
-            <ActivityIndicator size="large" color="#E85D3A" style={{ marginTop: 40 }} />
+            <ActivityIndicator size="large" color={COLORS.imigongoRedLight} style={{ marginTop: 40 }} />
           ) : lessons.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyText}>{i18n.t('education.noLessons')}</Text>
@@ -115,6 +122,8 @@ export default function IshuriRyanjye({ route, navigation }) {
         </View>
       )}
 
+      <ImigongoDivider style={styles.divider} />
+
       <View style={styles.offlineNote}>
         <Text style={styles.offlineNoteIcon}>📶</Text>
         <Text style={styles.offlineNoteText}>{i18n.t('education.offlineAvailable')}</Text>
@@ -126,39 +135,40 @@ export default function IshuriRyanjye({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FDF8F5' },
-  header: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 8 },
-  title: { fontSize: 26, fontWeight: '700', color: '#2D2D2D' },
-  infoText: { fontSize: 11, color: '#999', fontStyle: 'italic', marginTop: 4 },
+  container: { flex: 1, backgroundColor: COLORS.imigongoCream },
+  headerDecoration: { marginHorizontal: 0 },
+  header: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 8 },
+  title: { fontSize: 26, fontWeight: '700', color: COLORS.imigongoCharcoal },
+  infoText: { fontSize: 11, color: COLORS.imigongoGray, fontStyle: 'italic', marginTop: 4 },
+  divider: { marginHorizontal: 24, marginVertical: 8 },
   gradeSelector: { paddingHorizontal: 24, marginVertical: 12 },
-  sectionLabel: { fontSize: 14, fontWeight: '600', color: '#888', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 },
+  sectionLabel: { fontSize: 14, fontWeight: '600', color: COLORS.imigongoGold, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 },
   gradeChip: {
     paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
-    backgroundColor: '#FFF', marginRight: 8, borderWidth: 1, borderColor: '#E8E8E8',
+    backgroundColor: COLORS.imigongoCream, marginRight: 8, borderWidth: 1, borderColor: COLORS.imigongoGrayLight,
   },
-  gradeChipActive: { backgroundColor: '#E85D3A', borderColor: '#E85D3A' },
-  gradeChipText: { fontSize: 13, color: '#666', fontWeight: '500' },
-  gradeChipTextActive: { color: '#FFF', fontWeight: '600' },
+  gradeChipActive: { backgroundColor: COLORS.imigongoRed, borderColor: COLORS.imigongoRed },
+  gradeChipText: { fontSize: 13, color: COLORS.imigongoGray, fontWeight: '500' },
+  gradeChipTextActive: { color: COLORS.imigongoWhite, fontWeight: '600' },
   subjectsGrid: { paddingHorizontal: 24 },
+  subjectCardWrapper: { marginBottom: 10 },
   subjectCard: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF',
-    borderRadius: 16, padding: 18, marginVertical: 5,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06, shadowRadius: 4, elevation: 2,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.imigongoWhite,
+    borderRadius: 16, padding: 18,
   },
   subjectIcon: { fontSize: 28, marginRight: 16 },
-  subjectName: { fontSize: 16, fontWeight: '600', color: '#2D2D2D' },
+  subjectName: { fontSize: 16, fontWeight: '600', color: COLORS.imigongoCharcoal },
   lessonsSection: { paddingHorizontal: 24 },
   subjectHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 12 },
-  backLink: { fontSize: 15, color: '#E85D3A', fontWeight: '500' },
-  subjectTitle: { fontSize: 18, fontWeight: '700', color: '#2D2D2D', flex: 1 },
+  backLink: { fontSize: 15, color: COLORS.imigongoRedLight, fontWeight: '500' },
+  subjectTitle: { fontSize: 18, fontWeight: '700', color: COLORS.imigongoCharcoal, flex: 1 },
   emptyState: { alignItems: 'center', paddingVertical: 40 },
-  emptyText: { fontSize: 15, color: '#888' },
+  emptyText: { fontSize: 15, color: COLORS.imigongoGray },
   offlineNote: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     marginTop: 16, padding: 12,
   },
   offlineNoteIcon: { fontSize: 16, marginRight: 8 },
-  offlineNoteText: { fontSize: 12, color: '#999' },
+  offlineNoteText: { fontSize: 12, color: COLORS.imigongoEarth },
   footer: { height: 40 },
 });

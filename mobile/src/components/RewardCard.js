@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import * as Progress from 'react-native-progress';
+import { COLORS } from '../utils/theme';
+import { ImigongoCard } from './ImigongoPatterns';
 import i18n from '../locales/i18n';
 
 const ACTIVITY_TYPES = [
@@ -41,31 +43,33 @@ export function RewardCard({ activity, progress }) {
   const isComplete = current >= target;
 
   return (
-    <View style={[styles.container, isComplete && styles.complete]}>
-      <Text style={styles.icon}>{icon}</Text>
-      <View style={styles.info}>
-        <Text style={styles.title}>
-          {activity?.title || i18n.t('rewards.activitiesToRewards')}
-        </Text>
-        <Text style={styles.reward}>
-          → {activity?.reward || i18n.t('rewards.currentBalance')}
-        </Text>
-        <View style={styles.progressRow}>
-          <Progress.Bar
-            progress={Math.min(1, current / target)}
-            width={null}
-            height={6}
-            color={isComplete ? '#27AE60' : '#E85D3A'}
-            unfilledColor="#E8E8E8"
-            borderWidth={0}
-            style={styles.progressBar}
-          />
-          <Text style={styles.progressText}>
-            {current}/{target}
+    <ImigongoCard style={[styles.cardWrapper, isComplete && styles.complete]}>
+      <View style={styles.container}>
+        <Text style={styles.icon}>{icon}</Text>
+        <View style={styles.info}>
+          <Text style={styles.title}>
+            {activity?.title || i18n.t('rewards.activitiesToRewards')}
           </Text>
+          <Text style={[styles.reward, isComplete && styles.completeReward]}>
+            → {activity?.reward || i18n.t('rewards.currentBalance')}
+          </Text>
+          <View style={styles.progressRow}>
+            <Progress.Bar
+              progress={Math.min(1, current / target)}
+              width={null}
+              height={6}
+              color={isComplete ? COLORS.success : COLORS.imigongoRed}
+              unfilledColor={COLORS.imigongoGrayLight}
+              borderWidth={0}
+              style={styles.progressBar}
+            />
+            <Text style={styles.progressText}>
+              {current}/{target}
+            </Text>
+          </View>
         </View>
       </View>
-    </View>
+    </ImigongoCard>
   );
 }
 
@@ -90,24 +94,19 @@ const styles = StyleSheet.create({
   listTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#2D2D2D',
+    color: COLORS.imigongoEarth,
     marginBottom: 12,
+  },
+  cardWrapper: {
+    marginVertical: 4,
   },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
     padding: 12,
-    marginVertical: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
   },
   complete: {
-    backgroundColor: '#E8F5E9',
+    opacity: 0.85,
   },
   icon: {
     fontSize: 28,
@@ -119,13 +118,16 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#2D2D2D',
+    color: COLORS.imigongoEarth,
   },
   reward: {
     fontSize: 12,
-    color: '#E85D3A',
+    color: COLORS.imigongoRed,
     fontWeight: '600',
     marginTop: 2,
+  },
+  completeReward: {
+    color: COLORS.success,
   },
   progressRow: {
     flexDirection: 'row',
@@ -138,7 +140,7 @@ const styles = StyleSheet.create({
   },
   progressText: {
     fontSize: 11,
-    color: '#888',
+    color: COLORS.imigongoGray,
     minWidth: 30,
     textAlign: 'right',
   },
