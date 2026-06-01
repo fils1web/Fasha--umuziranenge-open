@@ -166,7 +166,6 @@ const styles = {
   consentBtn: (variant) => ({
     padding: '12px 24px',
     borderRadius: 'var(--radius-sm)',
-    border: 'none',
     fontSize: '14px',
     fontWeight: 600,
     cursor: 'pointer',
